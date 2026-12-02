@@ -1,0 +1,8 @@
+{
+  "name": "background-cohesive-ui",
+  "version": "1.4.10",
+  "private": true,
+  "scripts": {
+    "test": "node tests/reasoning-effort.test.cjs && node tests/marker3.test.cjs && node tests/missing-retry.test.cjs && node tests/gemini-models.test.cjs && node tests/auto-retry.test.cjs && node tests/stall-guard.test.cjs && node tests/review-busy.test.cjs && node tests/balance.test.cjs && node tests/antigravity.test.cjs && node tests/max-thinking.test.cjs"
+  }
+}

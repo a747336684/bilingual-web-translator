@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网页翻译</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas-top: #fbfbfa;
+      --canvas-bottom: #f5f4f2;
+      --surface: #ffffff;
+      --surface-soft: #f8f7f5;
+      --surface-hover: #f3f1ee;
+      --surface-selected: #eeece8;
+      --border: #e4e1dc;
+      --border-strong: #cfcac3;
+      --text: #242321;
+      --muted: #77726b;
+      --muted-soft: #9a958e;
+      --accent: #242321;
+      --success: #27855b;
+      --error: #c7463b;
+      --focus-ring: rgba(56, 51, 46, 0.09);
+      --card-shadow: 0 1px 2px rgba(47, 39, 31, 0.035), 0 10px 28px rgba(47, 39, 31, 0.055);
+      --menu-shadow: 0 16px 38px rgba(47, 39, 31, 0.15), 0 2px 8px rgba(47, 39, 31, 0.06);
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      width: 368px;
+      min-height: 100vh;
+      padding: 16px;
+      background: linear-gradient(180deg, var(--canvas-top) 0%, var(--canvas-bottom) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select { font: inherit; }
+
+    button {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .hero,
+    .panel,
+    .api-editor {
+      border: 1px solid rgba(228, 225, 220, 0.96);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero { padding: 17px 18px; }
+
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 720;
+      line-height: 1.18;
+      letter-spacing: -0.035em;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      color: #89847e;
+      font-size: 12px;
+      font-weight: 680;
+      letter-spacing: 0.04em;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .agent-model-panel {
+      border: 1px solid #d9d4ec;
+      border-radius: 12px;
+      padding: 12px;
+      background: linear-gradient(135deg, #f7f5ff, #fcfbff);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .agent-model-panel[hidden] { display: none; }
+    .agent-model-panel label { color: #51457b; font-weight: 680; }
+    .agent-model-panel .field-hint { margin: 0; line-height: 1.5; }
+    .model-setting-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      align-items: end;
+    }
+
+    .model-setting-grid.has-reasoning {
+      grid-template-columns: minmax(0, 1fr) 112px;
+    }
+
+    .model-control {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .reasoning-setting[hidden] { display: none; }
+
+    .reasoning-setting label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .field label,
+    .key-field label {
+      color: #34312e;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .field-hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .select-shell {
+      position: relative;
+      min-width: 0;
+    }
+
+    /* 无 JavaScript 时仍保留可操作的原生选择器 */
+    .select-shell > select,
+    input[type="password"] {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      outline: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .select-shell > select {
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .select-shell.is-enhanced > select {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    input[type="password"]:hover { border-color: #d7d2cc; }
+
+    input[type="password"]:focus {
+      border-color: var(--border-strong);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    button.select-control {
+      width: 100%;
+      min-height: 46px;
+      padding: 7px 9px;
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) 26px;
+      gap: 9px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      text-align: left;
+      transform: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .select-shell.is-compact button.select-control {
+      grid-template-columns: minmax(0, 1fr) 20px;
+      gap: 5px;
+      padding-inline: 10px 8px;
+    }
+
+    .select-shell.is-compact .select-value {
+      font-size: 13px;
+    }
+
+    button.select-control:hover {
+      border-color: #d4cfc8;
+      background: #fbfaf9;
+      transform: none;
+    }
+
+    button.select-control:focus-visible,
+    .select-shell.is-open button.select-control {
+      outline: none;
+      border-color: #bdb7af;
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .select-shell.is-open { z-index: 60; }
+
+    .select-leading {
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e6e2dd;
+      border-radius: 9px;
+      background: #f0eeeb;
+      color: #6f6962;
+    }
+
+    .select-leading svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+    }
+
+    .select-value {
+      overflow: hidden;
+      color: #2b2926;
+      font-size: 13.5px;
+      font-weight: 560;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .select-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #8b857e;
+    }
+
+    .select-chevron svg {
+      width: 15px;
+      height: 15px;
+      transition: transform 0.16s ease;
+    }
+
+    .select-shell.is-open .select-chevron svg { transform: rotate(180deg); }
+
+    .select-popover {
+      /* 独立于页面滚动区域，避免展开时撑大 popup 并触发外层滚动条 */
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: auto;
+      z-index: 1000;
+      width: 0;
+      max-height: calc(100vh - 16px);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #e2ded9;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.985);
+      box-shadow: var(--menu-shadow);
+      backdrop-filter: blur(14px);
+      transform-origin: top center;
+    }
+
+    .select-popover[data-placement="top"] { transform-origin: bottom center; }
+
+    .select-popover[hidden] { display: none; }
+
+    .select-popover:not([hidden]) { animation: select-in 0.14s ease-out; }
+
+    @keyframes select-in {
+      from { opacity: 0; transform: translateY(-3px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .select-search {
+      height: 38px;
+      margin: 1px 1px 6px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #ebe7e2;
+      border-radius: 10px;
+      background: #f8f7f5;
+      color: #918b84;
+    }
+
+    .select-search[hidden] { display: none; }
+
+    .select-search svg {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      stroke: currentColor;
+    }
+
+    .select-search input {
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+
+    .select-search input::placeholder { color: #a39d96; }
+
+    .select-menu {
+      max-height: 260px;
+      min-height: 0;
+      flex: 0 1 auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .select-menu::-webkit-scrollbar { width: 6px; }
+    .select-menu::-webkit-scrollbar-track { background: transparent; }
+    .select-menu::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: #d8d4ce;
+    }
+
+    button.select-option {
+      width: 100%;
+      min-height: 39px;
+      padding: 9px 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 20px;
+      gap: 8px;
+      align-items: center;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #373431;
+      text-align: left;
+      transform: none;
+    }
+
+    button.select-option[hidden] { display: none; }
+
+    button.select-option:hover,
+    button.select-option:focus-visible {
+      outline: none;
+      background: var(--surface-soft);
+      transform: none;
+    }
+
+    button.select-option[aria-selected="true"] {
+      background: var(--surface-selected);
+      color: #24211f;
+    }
+
+    .option-label {
+      overflow: hidden;
+      font-size: 13px;
+      font-weight: 520;
+      line-height: 1.35;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .option-check {
+      width: 15px;
+      height: 15px;
+      color: #4e4944;
+      opacity: 0;
+    }
+
+    .option-label.is-two-line {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .option-meta {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 450;
+      text-overflow: ellipsis;
+    }
+
+    /* API 1-6 探测后的模型：每一项右侧多一个删除按钮 */
+    button.select-option.has-remove {
+      grid-template-columns: minmax(0, 1fr) 22px 20px;
+    }
+
+    .option-remove {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      color: #a39d96;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .option-remove svg {
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+    }
+
+    .option-remove:hover,
+    .option-remove:focus-visible {
+      outline: none;
+      background: #f6dedb;
+      color: #b3392c;
+    }
+
+    .select-option[aria-selected="true"] .option-check { opacity: 1; }
+
+    .link-btn {
+      margin: 5px 0 0;
+      padding: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .link-btn:hover { color: var(--text); }
+    .link-btn[hidden] { display: none; }
+
+    .select-empty {
+      padding: 20px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .select-empty[hidden] { display: none; }
+
+    .review-block {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      padding: 11px 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .review-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .review-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-selected);
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 38px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .switch[aria-checked="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch[aria-checked="true"]::after {
+      transform: translateX(16px);
+      background: var(--surface);
+    }
+
+    .switch:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .review-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .review-controls.has-reasoning {
+      grid-template-columns: minmax(0, 1fr) 108px;
+    }
+
+    .review-controls[hidden],
+    .review-block.is-off .review-controls,
+    .review-block.is-off .review-inherit { display: none; }
+
+    .api-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 46px;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .api-row.has-probe {
+      grid-template-columns: minmax(0, 1fr) 46px 46px;
+    }
+
+    .icon-btn[hidden] { display: none; }
+
+    .rate-import {
+      width: 100%;
+      min-height: 84px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .rate-import:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .icon-btn {
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      color: var(--text);
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: #d4cfc8;
+      background: var(--surface-hover);
+    }
+
+    .icon-btn:focus-visible {
+      outline: none;
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .icon-btn[disabled] {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+    }
+
+    .icon-btn svg[hidden],
+    .icon-btn .btn-spinner[hidden] { display: none; }
+
+    .icon-btn.probing { cursor: progress; }
+
+    .btn-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #d8d4cf;
+      border-top-color: #45413d;
+      border-radius: 50%;
+      animation: btn-spin 0.9s linear infinite;
+    }
+
+    @keyframes btn-spin { to { transform: rotate(360deg); } }
+
+    .api-editor {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .api-editor[hidden] { display: none; }
+
+    .api-editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .api-editor-head h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .api-editor-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      border-radius: 10px;
+    }
+
+    .key-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .key-pair-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .key-pair-grid input { min-width: 0; }
+
+    .key-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions button {
+      min-height: 46px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 680;
+      transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+
+    .actions button:hover { transform: translateY(-1px); }
+
+    .secondary-btn {
+      background: #ece9e5;
+      color: var(--text);
+    }
+
+    .secondary-btn:hover {
+      background: #e7e3df;
+      box-shadow: 0 7px 16px rgba(47, 39, 31, 0.07);
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(36, 35, 33, 0.16);
+    }
+
+    .primary-btn:hover {
+      background: #191816;
+      box-shadow: 0 10px 22px rgba(36, 35, 33, 0.2);
+    }
+
+    .actions button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    #status {
+      min-height: 18px;
+      padding: 0 4px;
+      color: var(--error);
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    #status.success { color: var(--success); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>网页翻译</h1>
+      <p class="subtitle">选择服务、模型与目标语言，翻译当前页面。</p>
+    </section>
+
+    <section class="panel">
+      <p class="section-title">翻译设置</p>
+
+      <div class="field">
+        <label for="activeKeyIndex">API</label>
+        <div class="api-row has-probe" id="apiRow">
+          <div class="select-shell">
+            <select id="activeKeyIndex">
+              <option value="1">API 1</option>
+              <option value="2">API 2</option>
+              <option value="3">API 3</option>
+              <option value="4">API 4</option>
+              <option value="5">API 5</option>
+              <option value="6">API 6</option>
+              <option value="local">API 本地</option>
+            </select>
+          </div>
+          <button id="apiSettingsBtn" class="icon-btn" type="button" aria-label="编辑 API Keys" title="编辑 API Keys">
+            <svg id="gearIcon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2"></circle>
+              <path d="M19.4 15a1 1 0 0 0 .2 1.1l.1.1a1.2 1.2 0 0 1 0 1.7l-1.2 1.2a1.2 1.2 0 0 1-1.7 0l-.1-.1a1 1 0 0 0-1.1-.2 1 1 0 0 0-.6.9V20a1.2 1.2 0 0 1-1.2 1.2h-1.7A1.2 1.2 0 0 1 11 20v-.2a1 1 0 0 0-.6-.9 1 1 0 0 0-1.1.2l-.1.1a1.2 1.2 0 0 1-1.7 0l-1.2-1.2a1.2 1.2 0 0 1 0-1.7l.1-.1a1 1 0 0 0 .2-1.1 1 1 0 0 0-.9-.6H4a1.2 1.2 0 0 1-1.2-1.2v-1.7A1.2 1.2 0 0 1 4 10h.2a1 1 0 0 0 .9-.6 1 1 0 0 0-.2-1.1l-.1-.1a1.2 1.2 0 0 1 0-1.7l1.2-1.2a1.2 1.2 0 0 1 1.7 0l.1.1a1 1 0 0 0 1.1.2 1 1 0 0 0 .6-.9V4A1.2 1.2 0 0 1 11 2.8h1.7A1.2 1.2 0 0 1 13.9 4v.2a1 1 0 0 0 .6.9 1 1 0 0 0 1.1-.2l.1-.1a1.2 1.2 0 0 1 1.7 0l1.2 1.2a1.2 1.2 0 0 1 0 1.7l-.1.1a1 1 0 0 0-.2 1.1 1 1 0 0 0 .9.6h.2A1.2 1.2 0 0 1 21.2 11v1.7A1.2 1.2 0 0 1 20 13.9h-.2a1 1 0 0 0-.9.6Z"></path>
+            </svg>
+            <svg id="probeIcon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M12 3.6a8.4 8.4 0 1 0 8.4 8.4"></path>
+              <path d="M12 7.6a4.4 4.4 0 1 0 4.4 4.4"></path>
+              <path d="M12 12 20.4 4.6"></path>
+              <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <span id="probeSpinner" class="btn-spinner" hidden></span>
+          </button>
+          <button id="geminiProbeBtn" class="icon-btn" type="button" aria-label="探测 API 1-6 的模型与限额" title="探测模型、限额和思考参数（可能消耗额度）">
+            <svg id="geminiProbeIcon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3.6a8.4 8.4 0 1 0 8.4 8.4"></path>
+              <path d="M12 7.6a4.4 4.4 0 1 0 4.4 4.4"></path>
+              <path d="M12 12 20.4 4.6"></path>
+              <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <span id="geminiProbeSpinner" class="btn-spinner" hidden></span>
+          </button>
+        </div>
+        <p id="activeKeyHint" class="field-hint">当前使用已保存的 API Key。</p>
+        <p class="field-hint">探测思考参数会向每个普通模型发送最多 5 次真实请求，可能消耗额度或产生费用。</p>
+      </div>
+
+      <div class="field">
+        <div id="modelSettingsRow" class="model-setting-grid">
+          <div class="model-control">
+            <label for="modelSelect">模型</label>
+            <div class="select-shell">
+              <select id="modelSelect"></select>
+            </div>
+          </div>
+
+          <div id="reasoningField" class="model-control reasoning-setting" hidden>
+            <label for="reasoningEffortSelect">思考强度</label>
+            <div class="select-shell is-compact">
+              <select id="reasoningEffortSelect"></select>
+            </div>
+          </div>
+        </div>
+        <div id="agentModelField" class="agent-model-panel" hidden>
+          <label for="agentModelSelect">Antigravity 底层模型</label>
+          <div class="select-shell"><select id="agentModelSelect"></select></div>
+          <p class="field-hint">默认 Hydrogen · 可选择已探测的模型。</p>
+        </div>
+        <p id="modelHint" class="field-hint" hidden>点击 API 右侧的探测按钮，自动检测本地服务支持的模型并保存到列表。</p>
+        <button id="geminiRestoreBtn" class="link-btn" type="button" hidden>恢复已删除的模型</button>
+      </div>
+
+      <div class="field" id="reviewField">
+        <div id="reviewBlock" class="review-block">
+          <div class="review-head">
+            <span class="review-title">合并审校<span id="reviewBadge" class="review-badge">API 本地</span></span>
+            <button type="button" id="reviewToggle" class="switch" role="switch" aria-checked="true" aria-label="开启或关闭合并审校"></button>
+          </div>
+
+          <p id="reviewInheritHint" class="field-hint review-inherit" hidden>审校模型：沿用 API 1-6 默认模型（与主译同一调度，限流 / 繁忙时自动换 API 或模型）。</p>
+
+          <div id="reviewControls" class="review-controls">
+            <div class="model-control">
+              <label for="reviewModelSelect">审校模型</label>
+              <div class="select-shell">
+                <select id="reviewModelSelect"></select>
+              </div>
+            </div>
+
+            <div id="reviewReasoningField" class="model-control reasoning-setting" hidden>
+              <label for="reviewReasoningSelect">思考强度</label>
+              <div class="select-shell is-compact">
+                <select id="reviewReasoningSelect"></select>
+              </div>
+            </div>
+          </div>
+
+          <p class="field-hint">同一网页每 3 批合并审校一次，统一术语与语气；失败或缺段自动保留初译。开启后调用次数约 +1/3。</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="targetLang">目标语言</label>
+        <div class="select-shell">
+          <select id="targetLang">
+            <option value="zh-CN" selected>简体中文</option>
+            <option value="en">English (英文)</option>
+            <option value="ja">日本語 (日文)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section id="apiEditor" class="api-editor" hidden>
+      <div class="api-editor-head">
+        <div>
+          <h2>编辑 API Keys</h2>
+          <p>配置 API 1–6。每次请求自动分给最空闲的 API（同一模型的请求均匀摊到各个 Key），所有 API 都限流才换下一个模型。</p>
+        </div>
+        <button id="closeApiEditor" class="icon-btn close-btn" type="button" aria-label="关闭 API 编辑器">×</button>
+      </div>
+
+      <div class="key-grid">
+        <div class="key-pair-grid">
+          <div class="key-field">
+            <label for="apiKey1">API 1</label>
+            <input type="password" id="apiKey1" placeholder="输入 API Key 1" autocomplete="off">
+          </div>
+          <div class="key-field">
+            <label for="apiKey2">API 2</label>
+            <input type="password" id="apiKey2" placeholder="输入 API Key 2" autocomplete="off">
+          </div>
+          <div class="key-field">
+            <label for="apiKey3">API 3</label>
+            <input type="password" id="apiKey3" placeholder="输入 API Key 3" autocomplete="off">
+          </div>
+          <div class="key-field">
+            <label for="apiKey4">API 4</label>
+            <input type="password" id="apiKey4" placeholder="输入 API Key 4" autocomplete="off">
+          </div>
+          <div class="key-field">
+            <label for="apiKey5">API 5</label>
+            <input type="password" id="apiKey5" placeholder="输入 API Key 5" autocomplete="off">
+          </div>
+          <div class="key-field">
+            <label for="apiKey6">API 6</label>
+            <input type="password" id="apiKey6" placeholder="输入 API Key 6" autocomplete="off">
+          </div>
+        </div>
+        <div class="key-field">
+          <label for="rateImportText">AI Studio 限额表（可选）</label>
+          <textarea id="rateImportText" class="rate-import" placeholder="在 AI Studio 的 Rate limits 页面全选复制表格，粘贴到这里" spellcheck="false"></textarea>
+          <p class="field-hint">只读取 Text-out models。点击探测时与模型列表合并；不填则用内置数值，并在触发限流时自动学习真实上限。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="saveBtn" class="secondary-btn" type="button">保存设置</button>
+      <button id="translateBtn" class="primary-btn" type="button">翻译当前页</button>
+    </div>
+
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

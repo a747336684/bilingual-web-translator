@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "网页翻译插件",
+  "version": "1.4.10",
+  "description": "网页翻译；API 1–6 支持 Antigravity（可选底层模型）及普通 Gemini 最高思考；保留补译、合并审校与 API 本地。",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "http://127.0.0.1:8787/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "点击打开翻译"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "translate_page": {
+      "suggested_key": {
+        "default": "Alt+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "网页翻译"
+    }
+  }
+}
