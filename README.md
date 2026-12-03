@@ -1,6 +1,7 @@
 # 网页翻译插件 · Bilingual Web Translator (`v1.4.10`)
 
-> 🌐 **在线项目展示页（含实拍效果与交互对比）**：https://a747336684.github.io/bilingual-web-translator/
+> 🌐 **在线项目展示页（含实拍效果与交互对比）**：https://a747336684.github.io/bilingual-web-translator/  
+> 📝 **Notion 作品集与深度复盘**：https://app.notion.com/p/42b6cc5288fa808ba8f8c5bc851f1c28
 
 一款面向 Edge / Chrome（Manifest V3）的**逐段双语对照网页翻译扩展**。
 
