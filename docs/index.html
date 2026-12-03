@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>网页翻译插件 · AI-Native Builder 项目展示</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --bg-soft: #efede7;
+      --surface: #ffffff;
+      --surface-muted: #faf9f6;
+      --ink: #1d1c19;
+      --ink-sec: #57534c;
+      --ink-muted: #8a847a;
+      --border: #e5e1d8;
+      --border-strong: #cfc9bc;
+      --accent: #4c3f7a;
+      --accent-soft: #f3f0fc;
+      --accent-border: #d7cef2;
+      --emerald: #1b7a52;
+      --emerald-soft: #edf8f3;
+      --emerald-border: #b7e3cf;
+      --amber: #b4690e;
+      --amber-soft: #fef7eb;
+      --amber-border: #f3d7a4;
+      --rose: #b83b32;
+      --rose-soft: #fdf1f0;
+      --rose-border: #f0c2be;
+      --shadow-sm: 0 1px 2px rgba(28,27,24,0.04), 0 8px 22px rgba(28,27,24,0.045);
+      --shadow-md: 0 6px 18px rgba(28,27,24,0.06), 0 20px 44px rgba(28,27,24,0.06);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --max-w: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 10% 0%, #fcfbf9 0%, var(--bg) 55%, #f2efe9 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 247, 244, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229, 225, 216, 0.85);
+    }
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; font-size: 14px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #7d6bc0);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-link {
+      text-decoration: none; color: var(--ink-sec); font-size: 13px; font-weight: 550;
+      padding: 6px 12px; border-radius: 999px; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-link:hover { background: var(--surface); color: var(--ink); }
+    .cta-mini {
+      text-decoration: none; font-size: 12.5px; font-weight: 650; padding: 6px 13px;
+      border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+      transition: all 0.15s ease;
+    }
+    .cta-mini:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
+    .cta-mini.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+    /* Layout */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 30px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 40px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: ""; position: absolute; right: -90px; top: -90px; width: 320px; height: 320px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(76, 63, 122, 0.08) 0%, rgba(76, 63, 122, 0) 70%);
+      pointer-events: none;
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 620; border: 1px solid var(--border); background: var(--surface-muted); color: var(--ink-sec);
+    }
+    .pill.accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .pill.emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(25px, 3.6vw, 37px);
+      line-height: 1.22;
+      letter-spacing: -0.03em;
+      font-weight: 780;
+    }
+    .hero-lead {
+      margin: 0 0 22px;
+      max-width: 840px;
+      color: var(--ink-sec);
+      font-size: 15.5px;
+      line-height: 1.72;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 650; text-decoration: none; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink); transition: all 0.15s ease; cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.07); }
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn.accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi-card {
+      background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 15px 17px;
+    }
+    .kpi-label { font-size: 12px; color: var(--ink-muted); font-weight: 600; margin-bottom: 4px; }
+    .kpi-val { font-size: 25px; font-weight: 780; letter-spacing: -0.03em; line-height: 1.15; }
+    .kpi-val.emerald { color: var(--emerald); }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-sub { margin-top: 6px; font-size: 12px; color: var(--ink-sec); line-height: 1.45; }
+
+    /* Sections */
+    .section-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+    .section-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
+    .section-head h2 { margin: 0; font-size: clamp(22px, 3vw, 27px); letter-spacing: -0.02em; line-height: 1.25; }
+    .section-desc { margin: 0; color: var(--ink-sec); max-width: 820px; font-size: 14.5px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 24px; box-shadow: var(--shadow-sm);
+    }
+
+    /* Real Screenshot Card */
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    .shot-frame {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .shot-frame img { width: 100%; height: auto; display: block; }
+    .shot-meta h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.35; }
+    .shot-meta p { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-sec); line-height: 1.65; }
+    .shot-points { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-sec); }
+    .shot-points li + li { margin-top: 6px; }
+
+    /* Interactive Demo */
+    .demo-shell {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .demo-toolbar {
+      background: var(--surface-muted); border-bottom: 1px solid var(--border); padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .demo-dots { display: flex; align-items: center; gap: 7px; }
+    .demo-dots span { width: 10px; height: 10px; border-radius: 50%; background: #dad5cb; }
+    .demo-dots .url-bar {
+      width: auto; height: auto; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+      padding: 4px 12px; font-size: 12px; color: var(--ink-muted); margin-left: 8px;
+    }
+    .tab-bar {
+      display: inline-flex; flex-wrap: wrap; gap: 5px; background: var(--bg-soft); padding: 4px;
+      border-radius: 12px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      appearance: none; border: none; background: transparent; color: var(--ink-sec); font-family: inherit;
+      font-size: 12.5px; font-weight: 650; padding: 7px 13px; border-radius: 9px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .demo-grid { display: grid; grid-template-columns: 1.55fr 1fr; min-height: 340px; }
+    .demo-page { padding: 24px 28px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px; }
+    .demo-article-title { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -0.02em; }
+    .src-p { margin: 0; font-size: 14px; color: var(--ink); line-height: 1.65; }
+    .src-p a { color: #2b5fad; text-decoration: underline; text-underline-offset: 2px; }
+    .zh-p {
+      margin: 6px 0 0; padding: 8px 12px; border-left: 3px solid var(--emerald); background: #f7fbf9;
+      border-radius: 0 8px 8px 0; font-size: 13.5px; color: #214033; line-height: 1.6; transition: background 0.6s ease;
+    }
+    .zh-p.flash { animation: flashReview 1.4s ease; }
+    @keyframes flashReview {
+      0% { background: #fff0c2; border-left-color: var(--amber); }
+      100% { background: #f7fbf9; border-left-color: var(--emerald); }
+    }
+    .zh-p.orphaned { border-left-color: var(--rose); background: var(--rose-soft); color: #6b221d; }
+    .diff-mark { background: #fff3cd; padding: 1px 4px; border-radius: 4px; font-weight: 650; color: #6f4200; }
+    .demo-side { padding: 24px; background: var(--surface-muted); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .demo-side h3 { margin: 0 0 8px; font-size: 16px; }
+    .demo-side p { margin: 0; font-size: 13.5px; color: var(--ink-sec); }
+    .demo-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-bottom: 8px; }
+    .demo-tag.bad { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .demo-tag.mid { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .demo-tag.good { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+
+    /* SVG Diagram */
+    .diagram-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 24px; box-shadow: var(--shadow-sm);
+    }
+    .diagram-card svg { width: 100%; height: auto; display: block; }
+
+    /* Stats Rigor Strip */
+    .rigor-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .rigor-card {
+      background: linear-gradient(180deg, #faf9fc 0%, #ffffff 100%);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+    .rigor-title { font-size: 13.5px; font-weight: 750; color: var(--accent); margin-bottom: 5px; }
+    .rigor-desc { font-size: 12.5px; color: var(--ink-sec); line-height: 1.5; }
+
+    /* Charts */
+    .bar-row {
+      display: grid; grid-template-columns: 245px 1fr 165px; align-items: center; gap: 14px;
+      padding: 11px 0; border-bottom: 1px dashed var(--border);
+    }
+    .bar-row:last-child { border-bottom: none; }
+    .bar-label { font-size: 13.5px; font-weight: 650; }
+    .bar-sub { display: block; font-size: 11.5px; font-weight: 400; color: var(--ink-muted); }
+    .bar-track { height: 13px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s cubic-bezier(0.22,1,0.36,1); }
+    .bar-fill.emerald { background: linear-gradient(90deg, #2ca573, #1b7a52); }
+    .bar-fill.accent { background: linear-gradient(90deg, #6b5aa8, #4c3f7a); }
+    .bar-fill.muted { background: #b8b2a6; }
+    .bar-fill.rose { background: linear-gradient(90deg, #d8655c, #b83b32); }
+    .bar-val { text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Decision Cards */
+    .verdict-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .verdict-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 15px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: all 0.14s ease;
+    }
+    .verdict-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .verdict-card.winner { border-color: var(--emerald); background: linear-gradient(180deg, #f3fbf7 0%, #fff 100%); }
+    .verdict-card.selected { box-shadow: 0 0 0 2px var(--ink); }
+    .status-tag { width: fit-content; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .status-tag.pass { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .status-tag.fail { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .verdict-detail {
+      margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 18px 22px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: center;
+    }
+
+    /* Timeline */
+    .phase-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .phase-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; cursor: pointer; text-align: left; font-family: inherit;
+      display: flex; flex-direction: column; gap: 6px; transition: all 0.14s ease;
+    }
+    .phase-card:hover { border-color: var(--accent-border); transform: translateY(-2px); }
+    .phase-card.active { background: var(--accent-soft); border-color: var(--accent); }
+    .phase-date { font-size: 11.5px; font-weight: 700; color: var(--accent); }
+    .phase-title { font-size: 14px; font-weight: 750; color: var(--ink); line-height: 1.3; }
+    .phase-mini { font-size: 12px; color: var(--ink-sec); line-height: 1.45; }
+    .phase-detail {
+      margin-top: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    }
+    .phase-detail h4 { margin: 0 0 8px; font-size: 13px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .phase-detail ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-sec); }
+    .phase-detail li + li { margin-top: 5px; }
+
+    /* Footer */
+    .footer-cta {
+      background: var(--ink); color: #fff; border-radius: 22px; padding: 30px 34px;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    .footer-cta h3 { margin: 0 0 6px; font-size: 20px; }
+    .footer-cta p { margin: 0; color: rgba(255,255,255,0.75); font-size: 14px; max-width: 600px; }
+    .footer-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .footer-btns a {
+      text-decoration: none; padding: 10px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 650;
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+    }
+    .footer-btns a.light { background: #fff; color: var(--ink); border-color: #fff; }
+    .footer-btns a:hover { opacity: 0.92; }
+
+    footer { text-align: center; color: var(--ink-muted); font-size: 12.5px; padding-top: 8px; }
+
+    @media (max-width: 960px) {
+      .kpi-grid, .rigor-grid, .verdict-grid, .phase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .shot-card, .demo-grid, .verdict-detail, .phase-detail { grid-template-columns: 1fr; }
+      .demo-page { border-right: none; border-bottom: 1px solid var(--border); }
+      .bar-row { grid-template-columns: 1fr; gap: 6px; }
+      .bar-val { text-align: left; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 24px 20px; }
+      .kpi-grid, .rigor-grid, .verdict-grid, .phase-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>网页翻译插件 · AI-Native Builder 作品展示</span>
+      </div>
+      <nav class="nav-right">
+        <a class="nav-link" href="#demo">实拍与对比</a>
+        <a class="nav-link" href="#architecture">核心机制</a>
+        <a class="nav-link" href="#benchmarks">统计实验</a>
+        <a class="nav-link" href="#evolution">演进脉络</a>
+        <!-- 公开 Notion 深度页创建后，可将下方链接替换为你的 Notion 公开地址 -->
+        <a class="cta-mini" href="./Gemini-Translator-Notion深度复盘页.md" title="部署上线后可替换为公开 Notion 页面链接">Notion 深度复盘</a>
+        <a class="cta-mini primary" href="https://github.com/a747336684/bilingual-web-translator" target="_blank" rel="noopener noreferrer">GitHub 源码（v1.4.10）</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. HERO -->
+    <section class="hero">
+      <div class="badge-row">
+        <span class="pill accent">2026.06 — 2026.11 · v1.4.10</span>
+        <span class="pill">AI-Native Builder · 问题定义 / 系统架构 / 统计评测归因 + AI 代理协同编码</span>
+        <span class="pill emerald">10 套自动化测试通过 · 9 轮双盲对照验真</span>
+      </div>
+      <h1>不满意商业翻译器？我做了一个“不跑版、带跨段审校”的逐段双语插件</h1>
+      <p class="hero-lead">
+        最早动手是因为<strong>网易有道翻译（即便接入大模型）在长文与技术网页上依然译得不准</strong>。我仿照成熟双语插件的思路，从零打磨出这款 Edge / Chrome 扩展：
+        先用端侧自愈守卫彻底解决<strong>“英文段落堆叠、中文挤到文末”</strong>的排版顽疾；再用<strong>“第一遍不变 + 后台每 3 批合并审校（Marker3）”</strong>打通全文上下文，经三裁判双盲统计检验验证，有效拉升跨段一致性与译文质量。
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn primary" href="https://github.com/a747336684/bilingual-web-translator" target="_blank" rel="noopener noreferrer">GitHub 仓库与测试（v1.4.10） ↗</a>
+        <a class="btn accent" href="./Gemini-Translator-Notion深度复盘页.md" title="部署上线后可替换为公开 Notion 页面链接">Notion 深度复盘文档 ↗</a>
+        <a class="btn" href="#demo">查看真机截图 &amp; 交互对比 ↓</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">连续网页一致性提升</div>
+          <div class="kpi-val emerald">+1.64 分</div>
+          <div class="kpi-sub">20 分制盲评（同级模型自审校，<i>p</i> = 0.000012，25/27 篇正向）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">弱译 + 强审质量跃迁</div>
+          <div class="kpi-val accent">+1.02 分</div>
+          <div class="kpi-sub">15 分制从 12.78 → 13.80 分（<i>p</i> = 0.0000066，追平 13.84 分直译）</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">审校结构完整交付</div>
+          <div class="kpi-val">100%</div>
+          <div class="kpi-sub">9 轮实验 198 组审校 0 回退，并自动救回漏译段落</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">审校额外调用成本</div>
+          <div class="kpi-val">仅 +33%</div>
+          <div class="kpi-sub">低于 +50% 预算红线，不占用首屏并发通道</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. REAL SCREENSHOT + INTERACTIVE DEMO -->
+    <section id="demo">
+      <div class="section-head">
+        <span class="section-tag">01 · 真实效果实拍 × 30 秒交互对比</span>
+        <h2>它实际解决了哪两个肉眼可见的痛点？</h2>
+        <p class="section-desc">上方为扩展在真实海外博客页面上的运行截图；下方可点击切换三个版本状态，直观对比演化过程。</p>
+      </div>
+
+      <div class="shot-card">
+        <div class="shot-frame">
+          <img src="./assets/demo-bilingual.png" alt="网页翻译插件真实运行截图：一段英文紧跟一段中文，超链接完整保留" loading="lazy" />
+        </div>
+        <div class="shot-meta">
+          <span class="demo-tag good">真实浏览器运行实拍</span>
+          <h3>一段英文紧跟一段中文，零跑版、保链接</h3>
+          <p>这是扩展在真实英文专栏页面上的逐段翻译实拍：原网页字体风格、段落间距与正文中的下划线超链接被完整保留到了中文译文里。</p>
+          <ul class="shot-points">
+            <li><strong>不堆叠、不挤到文末</strong>：译文稳稳紧跟在对应英文正下方</li>
+            <li><strong>超链接原位保留</strong>：如原文 <em>a new essay about pacing</em> 的链接精确映射到中文“一篇关于把握发展节奏的新文章”</li>
+            <li><strong>无感后台精修</strong>：首译先行上屏，跨批审校改稿后底色轻闪无感更新</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="demo-shell">
+        <div class="demo-toolbar">
+          <div class="demo-dots">
+            <span></span><span></span><span></span>
+            <span class="url-bar">substack.com / deep-dive-ai-agents</span>
+          </div>
+          <div class="tab-bar" id="demoTabs">
+            <button class="tab-btn" data-mode="broken" type="button">❌ 早期踩坑（英文叠在一起）</button>
+            <button class="tab-btn" data-mode="fixed" type="button">⚡ 07-30 修复排版后（逐段首译）</button>
+            <button class="tab-btn active" data-mode="marker3" type="button">✨ 开启 Marker3 审校后（终稿精修）</button>
+          </div>
+        </div>
+
+        <div class="demo-grid">
+          <div class="demo-page" id="demoPage"></div>
+          <div class="demo-side" id="demoSide"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ARCHITECTURE DIAGRAM -->
+    <section id="architecture">
+      <div class="section-head">
+        <span class="section-tag">02 · 核心机制图解</span>
+        <h2>为什么“不改首译 + 后台每 3 批合并审校”能同时保住速度与质量？</h2>
+        <p class="section-desc">第一遍翻译并发上屏绝不阻塞；后台异步每 3 批汇总审校（仅增 33.3% 调用量），再经超链接安全锁无感替换。</p>
+      </div>
+
+      <div class="diagram-card">
+        <svg viewBox="0 0 1040 276" role="img" aria-label="双语翻译与 Marker3 审校双通路架构图">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6f6a61" />
+            </marker>
+            <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4c3f7a" />
+            </marker>
+          </defs>
+
+          <rect x="16" y="22" width="192" height="86" rx="14" fill="#faf9f6" stroke="#cfc9bc" stroke-width="1.5"/>
+          <text x="112" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1c19">① 抗堆叠正文提取</text>
+          <text x="112" y="74" text-anchor="middle" font-size="12" fill="#57534c">内嵌定位 + 网格对齐</text>
+          <text x="112" y="93" text-anchor="middle" font-size="12" fill="#57534c">事件隔离 + 位置自愈</text>
+
+          <line x1="208" y1="65" x2="248" y2="65" stroke="#6f6a61" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+          <rect x="252" y="22" width="208" height="86" rx="14" fill="#faf9f6" stroke="#cfc9bc" stroke-width="1.5"/>
+          <text x="356" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1c19">② 首译并发 + 五层抢救</text>
+          <text x="356" y="74" text-anchor="middle" font-size="12" fill="#57534c">10 段/批 · 5 并发 · 信达雅</text>
+          <text x="356" y="93" text-anchor="middle" font-size="12" fill="#57534c">去思考块 / 修复截断输出</text>
+
+          <line x1="460" y1="65" x2="500" y2="65" stroke="#6f6a61" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+          <rect x="504" y="22" width="214" height="86" rx="14" fill="#edf8f3" stroke="#b7e3cf" stroke-width="1.5"/>
+          <text x="611" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#1b7a52">③ 初译立刻上屏</text>
+          <text x="611" y="74" text-anchor="middle" font-size="12" fill="#214033">首屏秒看 · 批末缺段即时补译</text>
+          <text x="611" y="93" text-anchor="middle" font-size="12" fill="#214033">完全不等待后续审校流程</text>
+
+          <line x1="718" y1="65" x2="758" y2="65" stroke="#6f6a61" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+          <rect x="762" y="22" width="260" height="86" rx="14" fill="#faf9f6" stroke="#cfc9bc" stroke-width="1.5"/>
+          <text x="892" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1c19">多路调度与诚实探测</text>
+          <text x="892" y="74" text-anchor="middle" font-size="12" fill="#57534c">API 1-6 负载均衡 / 智能体支持</text>
+          <text x="892" y="93" text-anchor="middle" font-size="12" fill="#57534c">实测最高思考档 · 严禁静默降级</text>
+
+          <path d="M 611 108 L 611 144 L 220 144 L 220 168" fill="none" stroke="#4c3f7a" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+          <text x="415" y="137" text-anchor="middle" font-size="12" font-weight="650" fill="#4c3f7a">后台异步攒齐 3 批 · 不占用首译并发槽位（调用仅 +33.3%）</text>
+
+          <rect x="92" y="172" width="256" height="86" rx="14" fill="#f3f0fc" stroke="#d7cef2" stroke-width="1.8"/>
+          <text x="220" y="201" text-anchor="middle" font-size="14" font-weight="700" fill="#4c3f7a">④ Marker3 跨批合并审校</text>
+          <text x="220" y="223" text-anchor="middle" font-size="12" fill="#57534c">按页序重组三批原文 + 初译</text>
+          <text x="220" y="242" text-anchor="middle" font-size="12" fill="#57534c">统一术语语气 · 顺手救回漏译</text>
+
+          <line x1="348" y1="215" x2="394" y2="215" stroke="#4c3f7a" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+          <rect x="398" y="172" width="248" height="86" rx="14" fill="#fef7eb" stroke="#f3d7a4" stroke-width="1.8"/>
+          <text x="522" y="201" text-anchor="middle" font-size="14" font-weight="700" fill="#b4690e">⑤ 超链接标签安全护栏</text>
+          <text x="522" y="223" text-anchor="middle" font-size="12" fill="#6c4106">比对 &lt;a&gt; 链接与行内标签签名</text>
+          <text x="522" y="242" text-anchor="middle" font-size="12" fill="#6c4106">结构受损立即拦截 · 绝不坏排版</text>
+
+          <line x1="646" y1="215" x2="692" y2="215" stroke="#4c3f7a" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+          <rect x="696" y="172" width="252" height="86" rx="14" fill="#edf8f3" stroke="#b7e3cf" stroke-width="1.8"/>
+          <text x="822" y="201" text-anchor="middle" font-size="14" font-weight="700" fill="#1b7a52">⑥ 轻闪替换终稿 / 安全回退</text>
+          <text x="822" y="223" text-anchor="middle" font-size="12" fill="#214033">改写段落底色轻闪 + 覆盖本地缓存</text>
+          <text x="822" y="242" text-anchor="middle" font-size="12" fill="#214033">失败按段保留初译 · 仍缺二次补译</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 4. BENCHMARKS & STATISTICAL RIGOR -->
+    <section id="benchmarks">
+      <div class="section-head">
+        <span class="section-tag">03 · 严谨数据实验 × 统计学验证</span>
+        <h2>拒绝拍脑袋：用 9 轮盲评与统计检验淘汰错路线</h2>
+        <p class="section-desc">所有取舍均基于 27 篇四体裁（百科/技术/商业/随笔）严格控制变量的盲评数据实验，而非主观体感。</p>
+      </div>
+
+      <div class="rigor-grid">
+        <div class="rigor-card">
+          <div class="rigor-title">① 三裁判双盲 + 随机配平</div>
+          <div class="rigor-desc">Kimi K3 / Gemini 3.7 Flash / GLM 5.2 三家独立盲评，隐藏候选来源且随机左右位置，排查顺序偏差。</div>
+        </div>
+        <div class="rigor-card">
+          <div class="rigor-title">② 按文章聚合，拒绝伪样本</div>
+          <div class="rigor-desc">以整篇文章而非单个段落作配对统计单位，结合 <strong>Wilcoxon 检验</strong> 与 <strong>Bootstrap 95% 置信区间</strong>。</div>
+        </div>
+        <div class="rigor-card">
+          <div class="rigor-title">③ 极显著 <i>p</i> 值验真</div>
+          <div class="rigor-desc">核心提升的随机误判概率低至十万分之四以下（如连续一致 <i>p</i> = 0.000012、弱→强 <i>p</i> = 0.0000066）。</div>
+        </div>
+        <div class="rigor-card">
+          <div class="rigor-title">④ 预注册非劣红线</div>
+          <div class="rigor-desc">提前锁定质量底线（−0.15 分），用置信区间下界检验一票否决“伪省钱”级联方案。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tab-bar" id="chartTabs" style="margin-bottom:16px;">
+          <button class="tab-btn active" data-chart="models" type="button">四款翻译模型效果对比</button>
+          <button class="tab-btn" data-chart="reversal" type="button">单批假象 vs 连续 3 批反转</button>
+          <button class="tab-btn" data-chart="cascade" type="button">为什么淘汰弱模型省钱方案 C</button>
+        </div>
+        <div id="chartBody"></div>
+        <p id="chartNote" style="margin:14px 0 0; font-size:13px; color:var(--ink-sec);"></p>
+      </div>
+
+      <div class="verdict-grid" id="verdictGrid"></div>
+      <div class="verdict-detail" id="verdictPanel"></div>
+    </section>
+
+    <!-- 5. EVOLUTION TIMELINE -->
+    <section id="evolution">
+      <div class="section-head">
+        <span class="section-tag">04 · 核心演进脉络（2026.06 — 2026.11）</span>
+        <h2>五个阶段，从原型痛点长成稳定可用工具</h2>
+        <p class="section-desc">点击任一阶段查看关键突破与解决的痛点（完整 12 版本清单与 9 轮 <i>p</i> 值明细见 Notion 深度复盘附录）。</p>
+      </div>
+
+      <div class="phase-grid" id="phaseGrid"></div>
+      <div class="phase-detail" id="phaseDetail"></div>
+    </section>
+
+    <!-- 6. FOOTER CTA -->
+    <section class="footer-cta">
+      <div>
+        <h3>想看完整的统计学取证、反直觉决策与 9 轮实验明细？</h3>
+        <p>本页面聚焦 30 秒核心成果与实拍演示；完整深度思辨、可复用方法论与折叠实验附录均整理在 Notion 深度页，源码与 10 套测试位于 GitHub 仓库。</p>
+      </div>
+      <div class="footer-btns">
+        <a class="light" href="https://github.com/a747336684/bilingual-web-translator" target="_blank" rel="noopener noreferrer">访问 GitHub 公开仓库 ↗</a>
+        <a href="./Gemini-Translator-Notion深度复盘页.md" title="部署上线后可替换为公开 Notion 页面链接">打开 Notion 深度复盘文档 ↗</a>
+      </div>
+    </section>
+
+    <footer>
+      网页翻译插件（v1.4.10）· 10 套本地模拟回归测试全绿通过 · 基于真实源码演进与 9 轮三裁判双盲统计实验整理
+    </footer>
+  </main>
+
+  <script>
+    const demoModes = {
+      broken: {
+        tagClass: "bad",
+        tagText: "早期原型痛点（06-29 ~ 07-09）",
+        title: "为什么早期英文会“叠在一起”？",
+        desc: "在 Substack 这类现代网站上，直接把译文作为外部节点插在原文后面，站点局部重渲染或网格自动排布时就会把中文全部挤到页面末尾，造成上方英文段直接堆叠。",
+        pageHtml: `
+          <h3 class="demo-article-title">Why Context Engineering Beats Prompt Tweaking</h3>
+          <p class="src-p">Long-horizon agents often fail not because the model lacks intelligence, but because fragmented context breaks terminology across turns. Read the <a href="#demo">architecture note</a> for details.</p>
+          <p class="src-p">When an agent processes a 30-paragraph webpage in isolated batches, the second batch cannot see how key terms were translated in the first batch.</p>
+          <p class="src-p">Adding more rules to the first-pass prompt only distracts the model and degrades paragraph accuracy.</p>
+          <p class="zh-p orphaned">【译文被挤到文末】长程智能代理失败往往不是因为模型不够聪明，而是上下文割裂导致术语前后不一致……</p>
+          <p class="zh-p orphaned">【译文被挤到文末】当智能体以孤立批次处理 30 段网页时，第二批无法看到第一批的术语译法……</p>
+        `
+      },
+      fixed: {
+        tagClass: "mid",
+        tagText: "07-30 排版修复版（逐段对照成形）",
+        title: "一段英文紧跟一段中文，但不跨批审校时术语仍会打架",
+        desc: "通过“能内嵌就不外插 + 网格列对齐 + 点击隔离 + 页面变动位置自愈”，每段中文稳稳跟在英文正下方；但第 1 批译成“智能代理”，第 2 批可能变成“AI 智能体”。",
+        pageHtml: `
+          <h3 class="demo-article-title">Why Context Engineering Beats Prompt Tweaking</h3>
+          <div>
+            <p class="src-p">Long-horizon agents often fail not because the model lacks intelligence, but because fragmented context breaks terminology across turns. Read the <a href="#demo">architecture note</a> for details.</p>
+            <p class="zh-p">长程<span class="diff-mark">智能代理</span>失败往往不是因为模型不够聪明，而是碎片化上下文打破了多轮间的术语一致性。详见<a href="#demo">架构说明</a>。</p>
+          </div>
+          <div>
+            <p class="src-p">When an agent processes a 30-paragraph webpage in isolated batches, the second batch cannot see how key terms were translated in the first batch.</p>
+            <p class="zh-p">当<span class="diff-mark">AI 智能体</span>以孤立批次处理 30 段网页时，第二批看不到第一批是如何翻译关键术语的。</p>
+          </div>
+        `
+      },
+      marker3: {
+        tagClass: "good",
+        tagText: "v1.4.0 – v1.4.10 · Marker3 审校终稿",
+        title: "首译先看、后台跨 3 批合并审校，改稿轻闪提示且保留链接",
+        desc: "不占用首译并发通道，后台凑齐 3 批合并审校：统一全篇术语为“AI 智能体”，润色生硬语序，经超链接标签护栏放行后底色轻闪替换终稿，并同步写入缓存。",
+        pageHtml: `
+          <h3 class="demo-article-title">Why Context Engineering Beats Prompt Tweaking</h3>
+          <div>
+            <p class="src-p">Long-horizon agents often fail not because the model lacks intelligence, but because fragmented context breaks terminology across turns. Read the <a href="#demo">architecture note</a> for details.</p>
+            <p class="zh-p flash">长程 <span class="diff-mark">AI 智能体</span> 之所以频频失手，往往不是模型不够聪明，而是上下文碎片化打断了全篇术语的连贯性。详见<a href="#demo">架构说明</a>。</p>
+          </div>
+          <div>
+            <p class="src-p">When an agent processes a 30-paragraph webpage in isolated batches, the second batch cannot see how key terms were translated in the first batch.</p>
+            <p class="zh-p flash">当 <span class="diff-mark">AI 智能体</span> 分批处理长达 30 段的网页时，后续批次往往无从得知前文对核心术语的译法。</p>
+          </div>
+        `
+      }
+    };
+
+    const demoTabsEl = document.getElementById("demoTabs");
+    const demoPageEl = document.getElementById("demoPage");
+    const demoSideEl = document.getElementById("demoSide");
+    let activeDemo = "marker3";
+
+    function renderDemo() {
+      const d = demoModes[activeDemo];
+      demoPageEl.innerHTML = d.pageHtml;
+      demoSideEl.innerHTML = `
+        <div>
+          <span class="demo-tag ${d.tagClass}">${d.tagText}</span>
+          <h3>${d.title}</h3>
+          <p>${d.desc}</p>
+        </div>
+        <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:13px 15px; font-size:12.5px; color:var(--ink-sec);">
+          <strong>工程保障：</strong>即使审校返回超时或把 <code>&lt;a&gt;</code> 超链接改丢，标签签名护栏也会立刻拦截并保住第一遍安全译文。
+        </div>
+      `;
+      demoTabsEl.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === activeDemo);
+      });
+    }
+    demoTabsEl.querySelectorAll(".tab-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        activeDemo = b.dataset.mode;
+        renderDemo();
+      });
+    });
+    renderDemo();
+
+    const charts = {
+      models: {
+        note: "说明：基于 27 篇四体裁文章、三位独立裁判双盲打分（满分 15 分；顶级模型直译约为 13.84 分）。经 GPT-5.4 合并审校后，Gemini 3.5 Flash 从 12.78 分跃升至 13.80 分（Wilcoxon 检验 p = 0.0000066）。",
+        rows: [
+          { label: "GPT-5.4 直译 / 同级审校", sub: "单批 13.84 分；连续 3 批网页质量 +0.24 分 (p=0.000038)、一致性 +1.64 分 (p=0.000012)", val: "13.84 / 15 分", pct: 95, cls: "emerald" },
+          { label: "Gemini 3.5 Flash + GPT-5.4 审校", sub: "初译 12.78 → 13.80 分（净涨 1.02 分 · 26 胜 0 负 1 平 · p = 0.0000066）", val: "13.80 / 15 分", pct: 94, cls: "emerald" },
+          { label: "DeepSeek V4 Pro + GPT-5.4 审校", sub: "初译 13.62 → 13.75 分（p = 0.0476，未过保守多重比较校正）", val: "13.75 / 15 分", pct: 88, cls: "accent" },
+          { label: "DeepSeek V4 Flash + GPT-5.4 审校", sub: "初译 13.71 → 13.75 分（p = 0.869，改写多但无显著统计增益）", val: "13.75 / 15 分", pct: 87, cls: "muted" },
+          { label: "Gemini 3.5 Flash 裸直译（无审校）", sub: "未加审校前的裸译基线，长句准确度与全篇连贯度显著落后", val: "12.78 / 15 分", pct: 68, cls: "rose" }
+        ]
+      },
+      reversal: {
+        note: "说明：前 8 次实验每篇仅 1 批（10 段），没给跨批审校留下对齐空间，造成“同级自审无效”的假象；扩写到真实连续 3 批后，Wilcoxon 检验与 Bootstrap 置信区间立刻测出极显著收益。",
+        rows: [
+          { label: "连续 3 批网页 · 全文一致性", sub: "GPT-5.4 同级审校（20 分制 · 95% CI [+1.20, +2.14] · p = 0.000012）", val: "+1.64 分 / 20", pct: 82, cls: "emerald" },
+          { label: "连续 3 批网页 · 逐段质量", sub: "GPT-5.4 同级审校（15 分制 · 95% CI [+0.16, +0.32] · p = 0.000038）", val: "+0.24 分 / 15", pct: 52, cls: "emerald" },
+          { label: "单批次旧基准 · 全文一致性", sub: "每篇仅 1 批（p = 0.243，统计学不显著）", val: "+0.05 分 / 20", pct: 6, cls: "muted" },
+          { label: "单批次旧基准 · 逐段质量", sub: "p = 0.629，已被同源扩写运行证实属基准太短造成的低估", val: "几乎持平 (0.00)", pct: 3, cls: "muted" }
+        ]
+      },
+      cascade: {
+        note: "说明：810 段三臂实验按预注册“非劣检验”闸门裁决：弱模型省钱方案 C 的 95% 置信区间下界（-0.225）直接跌破 -0.150 容忍红线，且 Token 总量几乎没降、耗时反增。",
+        rows: [
+          { label: "审校改写负担暴涨", sub: "正常组改写 56.9% 段落 → 弱初译组被迫重写 86.4% 段落", val: "86.4% vs 56.9%", pct: 86, cls: "rose" },
+          { label: "总提示词字数（Token）比", sub: "两臂消耗的提示词总量几乎 1:1 持平（48.8 万 vs 48.7 万）", val: "几乎 1:1 持平", pct: 99, cls: "muted" },
+          { label: "端到端总耗时变化", sub: "弱模型初译思考开销反而拖慢整体完成时间", val: "慢了 +2.4%", pct: 60, cls: "rose" },
+          { label: "逐段质量未过非劣检验", sub: "均值 -0.10 分，95% CI 下界 -0.225 越过 -0.150 红线（长段最差 -0.25 分）", val: "未通过", pct: 40, cls: "rose" }
+        ]
+      }
+    };
+
+    const chartTabsEl = document.getElementById("chartTabs");
+    const chartBodyEl = document.getElementById("chartBody");
+    const chartNoteEl = document.getElementById("chartNote");
+    let activeChart = "models";
+
+    function renderChart() {
+      const c = charts[activeChart];
+      chartBodyEl.innerHTML = c.rows.map(r => `
+        <div class="bar-row">
+          <div class="bar-label">${r.label}<span class="bar-sub">${r.sub}</span></div>
+          <div class="bar-track"><div class="bar-fill ${r.cls}" style="width:${r.pct}%"></div></div>
+          <div class="bar-val">${r.val}</div>
+        </div>
+      `).join("");
+      chartNoteEl.textContent = c.note;
+    }
+    chartTabsEl.querySelectorAll(".tab-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        chartTabsEl.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        activeChart = b.dataset.chart;
+        renderChart();
+      });
+    });
+    renderChart();
+
+    const routes = [
+      { name: "Marker2", pass: false, status: "淘汰", short: "改用纯文本序号传数据", title: "只换了包装壳，没增加推理或跨段审校", evidence: "未测出足以证明显著质量优势的统计证据。" },
+      { name: "Tier1", pass: false, status: "淘汰", short: "先抽离 HTML 占位符再翻", title: "人为撕裂上下文，反而增加模型负担", evidence: "24 篇对照实验中逐段质量明显下降，直接放弃。" },
+      { name: "A-R50", pass: false, status: "淘汰", short: "重改主译提示词 + 复杂风险重审", title: "规则越多越干扰发挥，且污染基线", evidence: "27 篇基准质量显著倒退，证明堆规则 ≠ 提质。" },
+      { name: "弱模型级联 C", pass: false, status: "淘汰", short: "弱模型初译 + 强模型审校省钱", title: "省调用条数不等于省账单，还赔了质量", evidence: "95% 置信下界跌破非劣红线，总 Token 几乎 1:1，总耗时反慢 2.4%。" },
+      { name: "Marker3", pass: true, status: "最终采纳", short: "首译不动 + 每 3 批合并审校", title: "最小可归因改动，同时兼顾提质与漏译容错", evidence: "连续 3 批一致性 +1.64 分（p=0.000012）、弱→强 +1.02 分（p=0.0000066），198 组 0 回退。" }
+    ];
+    const verdictGridEl = document.getElementById("verdictGrid");
+    const verdictPanelEl = document.getElementById("verdictPanel");
+    let activeRoute = 4;
+
+    function renderVerdict() {
+      verdictGridEl.innerHTML = routes.map((r, i) => `
+        <div class="verdict-card ${r.pass ? 'winner' : ''} ${i === activeRoute ? 'selected' : ''}" data-i="${i}">
+          <span class="status-tag ${r.pass ? 'pass' : 'fail'}">${r.status}</span>
+          <strong style="font-size:15px;">${r.name}</strong>
+          <span style="font-size:12.5px; color:var(--ink-sec);">${r.short}</span>
+        </div>
+      `).join("");
+      const cur = routes[activeRoute];
+      verdictPanelEl.innerHTML = `
+        <div>
+          <span class="status-tag ${cur.pass ? 'pass' : 'fail'}" style="margin-bottom:6px; display:inline-block;">${cur.status} · 决策取舍</span>
+          <h4 style="margin:0 0 6px; font-size:16px;">${cur.title}</h4>
+        </div>
+        <div style="background:var(--surface-muted); border:1px solid var(--border); border-radius:12px; padding:12px 15px; font-size:13.5px; color:var(--ink);">
+          <strong>实验依据：</strong>${cur.evidence}
+        </div>
+      `;
+      verdictGridEl.querySelectorAll(".verdict-card").forEach(c => {
+        c.addEventListener("click", () => {
+          activeRoute = Number(c.dataset.i);
+          renderVerdict();
+        });
+      });
+    }
+    renderVerdict();
+
+    const phases = [
+      {
+        date: "06-29 — 07-30",
+        title: "① 起步与排版治本",
+        mini: "批量对照 + 解决英文叠在一起",
+        did: [
+          "06-29 从单句调用演进为 10 段批量格式，确定按需注入架构",
+          "07-09 上线多 Key 手动切换与句末加载圈",
+          "07-30 同日完成本地兼容接口接入，并彻底重构网页正文抓取与定位脚本"
+        ],
+        solved: [
+          "采用“能内嵌就不外插 + 网格列对齐 + 位置自愈守卫”",
+          "彻底治好“英文段落叠在一起、中文被挤到文末”的早期顽疾"
+        ]
+      },
+      {
+        date: "08-10 — 08-27",
+        title: "② 交互与格式抢救",
+        mini: "卡片界面 + 5 层格式抢救",
+        did: [
+          "v1.2.0 界面升级为现代卡片风，加入自动换 Key、本地模型探测、5 路并发",
+          "v1.3.0 构建 5 层格式容错抢救器（剥离思考块/修复截断）、思考强度选择与随时取消",
+          "建立第 1 套自动化回归测试，开始以测试护航每次迭代"
+        ],
+        solved: [
+          "消灭推理模型夹带思考过程或截断输出导致的整批崩溃",
+          "消除多 Key 限流手动切换的高频摩擦"
+        ]
+      },
+      {
+        date: "08-31 — 09-04",
+        title: "③ 审校主线落地",
+        mini: "Marker3 上线 + 补译与安全传输",
+        did: [
+          "v1.4.0 移植盲评统计胜出的 Marker3 合并审校机制，加上超链接护栏与改稿轻闪提示",
+          "v1.4.2 补齐“批末补译 → 审校兜底 → 审校后补译”闭环（重试 2 次取并集）",
+          "v1.4.3 为主译和审校加上三级编码传输，绕过技术博客代码段触发的安全网关误杀"
+        ],
+        solved: [
+          "解决长篇文章术语前后不统一的核心质量短板",
+          "消灭零星段落永久漏译与技术文档 403 拦截"
+        ]
+      },
+      {
+        date: "09 月 — 10 月",
+        title: "④ 审校全线路普惠",
+        mini: "官方 API 1–6 开放审校与防卡死",
+        did: [
+          "v1.4.5–1.4.7（合并入 1.4.9）：官方账号扩至 6 路，新增末尾失败自动重译与 60s 冷却防卡死",
+          "引入每次挑最空闲 Key 的负载均衡与高峰期“繁忙”识别",
+          "正式将 Marker3 合并审校从本地接口推广到官方 Gemini API 1–6"
+        ],
+        solved: [
+          "打破只有本地接口能用合并审校的局限",
+          "不再把高峰期一时繁忙的强模型永久判死拉黑"
+        ]
+      },
+      {
+        date: "10-26 — 11-13",
+        title: "⑤ 智能体与界面减法",
+        mini: "Antigravity + Hydrogen + 10 套测试",
+        did: [
+          "v1.4.9 接入 Google Antigravity 智能体与普通模型最高思考策略，精简伪可控 UI 选项",
+          "v1.4.10 升级默认 gemini-4-hydrogen 且支持自选已探测底座模型，探测时实测最高思考档",
+          "全套 10 个回归测试（含 33 项智能体场景、45 项思考校验）通过"
+        ],
+        solved: [
+          "删除无实际控制权的假控件，用“未回报 / 未知”如实标注能力边界",
+          "实现主译、补译、审校与未来新模型的完全解耦"
+        ]
+      }
+    ];
+
+    const phaseGridEl = document.getElementById("phaseGrid");
+    const phaseDetailEl = document.getElementById("phaseDetail");
+    let activePhase = 2;
+
+    function renderPhase() {
+      phaseGridEl.innerHTML = phases.map((p, i) => `
+        <button class="phase-card ${i === activePhase ? 'active' : ''}" data-i="${i}" type="button">
+          <span class="phase-date">${p.date}</span>
+          <span class="phase-title">${p.title}</span>
+          <span class="phase-mini">${p.mini}</span>
+        </button>
+      `).join("");
+      const cur = phases[activePhase];
+      phaseDetailEl.innerHTML = `
+        <div>
+          <h4>这一阶段做了什么</h4>
+          <ul>${cur.did.map(x => `<li>${x}</li>`).join("")}</ul>
+        </div>
+        <div>
+          <h4>解决了什么真实痛点</h4>
+          <ul>${cur.solved.map(x => `<li>${x}</li>`).join("")}</ul>
+        </div>
+      `;
+      phaseGridEl.querySelectorAll(".phase-card").forEach(b => {
+        b.addEventListener("click", () => {
+          activePhase = Number(b.dataset.i);
+          renderPhase();
+        });
+      });
+    }
+    renderPhase();
+  </script>
+</body>
+</html>
