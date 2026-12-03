@@ -278,14 +278,29 @@
     .bar-fill.rose { background: linear-gradient(90deg, #d8655c, #b83b32); }
     .bar-val { text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    /* Decision Cards */
-    .verdict-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    /* Decision Cards (4 rejected in symmetrical row + 1 winner highlight) */
+    .verdict-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .verdict-winner-card {
+      margin-top: 12px;
+      background: linear-gradient(180deg, #f3fbf7 0%, #fff 100%);
+      border: 1.5px solid var(--emerald);
+      border-radius: var(--radius-md);
+      padding: 15px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      transition: all 0.14s ease;
+    }
+    .verdict-winner-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .verdict-winner-card.selected { box-shadow: 0 0 0 2px var(--ink); }
     .verdict-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
       padding: 15px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: all 0.14s ease;
     }
     .verdict-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-    .verdict-card.winner { border-color: var(--emerald); background: linear-gradient(180deg, #f3fbf7 0%, #fff 100%); }
     .verdict-card.selected { box-shadow: 0 0 0 2px var(--ink); }
     .status-tag { width: fit-content; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .status-tag.pass { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
@@ -295,8 +310,8 @@
       padding: 18px 22px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: center;
     }
 
-    /* Timeline */
-    .phase-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    /* Timeline (4 symmetrical phases: 4-col on desktop, 2x2 on tablet) */
+    .phase-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .phase-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
       padding: 16px; cursor: pointer; text-align: left; font-family: inherit;
@@ -357,8 +372,7 @@
         <a class="nav-link" href="#architecture">核心机制</a>
         <a class="nav-link" href="#benchmarks">统计实验</a>
         <a class="nav-link" href="#evolution">演进脉络</a>
-        <!-- 公开 Notion 深度页创建后，可将下方链接替换为你的 Notion 公开地址 -->
-        <a class="cta-mini" href="./Gemini-Translator-Notion深度复盘页.md" title="部署上线后可替换为公开 Notion 页面链接">Notion 深度复盘</a>
+        <a class="cta-mini" href="https://app.notion.com/p/42b6cc5288fa808ba8f8c5bc851f1c28" target="_blank" rel="noopener noreferrer">Notion 作品集与复盘 ↗</a>
         <a class="cta-mini primary" href="https://github.com/a747336684/bilingual-web-translator" target="_blank" rel="noopener noreferrer">GitHub 源码（v1.4.10）</a>
       </nav>
     </div>
@@ -380,7 +394,7 @@
 
       <div class="hero-actions">
         <a class="btn primary" href="https://github.com/a747336684/bilingual-web-translator" target="_blank" rel="noopener noreferrer">GitHub 仓库与测试（v1.4.10） ↗</a>
-        <a class="btn accent" href="./Gemini-Translator-Notion深度复盘页.md" title="部署上线后可替换为公开 Notion 页面链接">Notion 深度复盘文档 ↗</a>
+        <a class="btn accent" href="https://app.notion.com/p/42b6cc5288fa808ba8f8c5bc851f1c28" target="_blank" rel="noopener noreferrer">Notion 作品集总览 &amp; 复盘 ↗</a>
         <a class="btn" href="#demo">查看真机截图 &amp; 交互对比 ↓</a>
       </div>
 
@@ -560,6 +574,7 @@
       </div>
 
       <div class="verdict-grid" id="verdictGrid"></div>
+      <div id="verdictWinner"></div>
       <div class="verdict-detail" id="verdictPanel"></div>
     </section>
 
@@ -567,7 +582,7 @@
     <section id="evolution">
       <div class="section-head">
         <span class="section-tag">04 · 核心演进脉络（2026.06 — 2026.11）</span>
-        <h2>五个阶段，从原型痛点长成稳定可用工具</h2>
+        <h2>四个阶段，从原型痛点长成稳定可用工具</h2>
         <p class="section-desc">点击任一阶段查看关键突破与解决的痛点（完整 12 版本清单与 9 轮 <i>p</i> 值明细见 Notion 深度复盘附录）。</p>
       </div>
 
@@ -579,11 +594,11 @@
     <section class="footer-cta">
       <div>
         <h3>想看完整的统计学取证、反直觉决策与 9 轮实验明细？</h3>
-        <p>本页面聚焦 30 秒核心成果与实拍演示；完整深度思辨、可复用方法论与折叠实验附录均整理在 Notion 深度页，源码与 10 套测试位于 GitHub 仓库。</p>
+        <p>本页面聚焦 30 秒核心成果与实拍演示；完整深度思辨、可复用方法论与折叠实验附录均收录在 Notion 作品集与深度页，源码与 10 套测试位于 GitHub 仓库。</p>
       </div>
       <div class="footer-btns">
         <a class="light" href="https://github.com/a747336684/bilingual-web-translator" target="_blank" rel="noopener noreferrer">访问 GitHub 公开仓库 ↗</a>
-        <a href="./Gemini-Translator-Notion深度复盘页.md" title="部署上线后可替换为公开 Notion 页面链接">打开 Notion 深度复盘文档 ↗</a>
+        <a href="https://app.notion.com/p/42b6cc5288fa808ba8f8c5bc851f1c28" target="_blank" rel="noopener noreferrer">打开 Notion 作品集与复盘 ↗</a>
       </div>
     </section>
 
@@ -739,17 +754,30 @@
       { name: "Marker3", pass: true, status: "最终采纳", short: "首译不动 + 每 3 批合并审校", title: "最小可归因改动，同时兼顾提质与漏译容错", evidence: "连续 3 批一致性 +1.64 分（p=0.000012）、弱→强 +1.02 分（p=0.0000066），198 组 0 回退。" }
     ];
     const verdictGridEl = document.getElementById("verdictGrid");
+    const verdictWinnerEl = document.getElementById("verdictWinner");
     const verdictPanelEl = document.getElementById("verdictPanel");
     let activeRoute = 4;
 
     function renderVerdict() {
-      verdictGridEl.innerHTML = routes.map((r, i) => `
-        <div class="verdict-card ${r.pass ? 'winner' : ''} ${i === activeRoute ? 'selected' : ''}" data-i="${i}">
-          <span class="status-tag ${r.pass ? 'pass' : 'fail'}">${r.status}</span>
+      verdictGridEl.innerHTML = routes.slice(0, 4).map((r, i) => `
+        <div class="verdict-card ${i === activeRoute ? 'selected' : ''}" data-i="${i}">
+          <span class="status-tag fail">${r.status}</span>
           <strong style="font-size:15px;">${r.name}</strong>
           <span style="font-size:12.5px; color:var(--ink-sec);">${r.short}</span>
         </div>
       `).join("");
+
+      const win = routes[4];
+      verdictWinnerEl.innerHTML = `
+        <div class="verdict-winner-card ${activeRoute === 4 ? 'selected' : ''}" data-i="4">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="status-tag pass">${win.status}</span>
+            <strong style="font-size:15.5px;">${win.name} · ${win.short}</strong>
+          </div>
+          <span style="font-size:13px; color:var(--emerald); font-weight:650;">连续 3 批一致性 +1.64 分 · 弱→强 +1.02 分 · 点击查看详情</span>
+        </div>
+      `;
+
       const cur = routes[activeRoute];
       verdictPanelEl.innerHTML = `
         <div>
@@ -766,6 +794,10 @@
           renderVerdict();
         });
       });
+      verdictWinnerEl.querySelector(".verdict-winner-card").addEventListener("click", () => {
+        activeRoute = 4;
+        renderVerdict();
+      });
     }
     renderVerdict();
 
@@ -773,11 +805,11 @@
       {
         date: "06-29 — 07-30",
         title: "① 起步与排版治本",
-        mini: "批量对照 + 解决英文叠在一起",
+        mini: "批量对照 + 治好英文堆叠",
         did: [
           "06-29 从单句调用演进为 10 段批量格式，确定按需注入架构",
           "07-09 上线多 Key 手动切换与句末加载圈",
-          "07-30 同日完成本地兼容接口接入，并彻底重构网页正文抓取与定位脚本"
+          "07-30 接入本地兼容模型接口，并彻底重构正文抓取与定位脚本"
         ],
         solved: [
           "采用“能内嵌就不外插 + 网格列对齐 + 位置自愈守卫”",
@@ -786,12 +818,12 @@
       },
       {
         date: "08-10 — 08-27",
-        title: "② 交互与格式抢救",
-        mini: "卡片界面 + 5 层格式抢救",
+        title: "② 卡片界面与五层抢救",
+        mini: "自动换 Key + 防格式崩溃",
         did: [
-          "v1.2.0 界面升级为现代卡片风，加入自动换 Key、本地模型探测、5 路并发",
+          "v1.2.0 重塑卡片式 UI，加入自动换 Key、本地模型探测与 5 路并发",
           "v1.3.0 构建 5 层格式容错抢救器（剥离思考块/修复截断）、思考强度选择与随时取消",
-          "建立第 1 套自动化回归测试，开始以测试护航每次迭代"
+          "建立第 1 套自动化回归测试，开启测试护航"
         ],
         solved: [
           "消灭推理模型夹带思考过程或截断输出导致的整批崩溃",
@@ -800,12 +832,12 @@
       },
       {
         date: "08-31 — 09-04",
-        title: "③ 审校主线落地",
+        title: "③ 审校主线与双重兜底",
         mini: "Marker3 上线 + 补译与安全传输",
         did: [
           "v1.4.0 移植盲评统计胜出的 Marker3 合并审校机制，加上超链接护栏与改稿轻闪提示",
           "v1.4.2 补齐“批末补译 → 审校兜底 → 审校后补译”闭环（重试 2 次取并集）",
-          "v1.4.3 为主译和审校加上三级编码传输，绕过技术博客代码段触发的安全网关误杀"
+          "v1.4.3 为主译与审校加上三级安全传输编码，绕过技术博客代码段误杀"
         ],
         solved: [
           "解决长篇文章术语前后不统一的核心质量短板",
@@ -813,31 +845,17 @@
         ]
       },
       {
-        date: "09 月 — 10 月",
-        title: "④ 审校全线路普惠",
-        mini: "官方 API 1–6 开放审校与防卡死",
+        date: "09 月 — 11-13",
+        title: "④ 全线普惠与智能体减法",
+        mini: "API 1–6 开放审校 + Hydrogen",
         did: [
-          "v1.4.5–1.4.7（合并入 1.4.9）：官方账号扩至 6 路，新增末尾失败自动重译与 60s 冷却防卡死",
-          "引入每次挑最空闲 Key 的负载均衡与高峰期“繁忙”识别",
-          "正式将 Marker3 合并审校从本地接口推广到官方 Gemini API 1–6"
-        ],
-        solved: [
-          "打破只有本地接口能用合并审校的局限",
-          "不再把高峰期一时繁忙的强模型永久判死拉黑"
-        ]
-      },
-      {
-        date: "10-26 — 11-13",
-        title: "⑤ 智能体与界面减法",
-        mini: "Antigravity + Hydrogen + 10 套测试",
-        did: [
-          "v1.4.9 接入 Google Antigravity 智能体与普通模型最高思考策略，精简伪可控 UI 选项",
-          "v1.4.10 升级默认 gemini-4-hydrogen 且支持自选已探测底座模型，探测时实测最高思考档",
+          "v1.4.5–1.4.7（合入 1.4.9）：官方账号扩至 6 路并引入负载均衡、防卡死冷却，Marker3 正式开放至 API 1–6",
+          "v1.4.9–1.4.10：接入 Antigravity 智能体（默认 gemini-4-hydrogen 可选底座）与普通模型最高思考探测，删除伪可控 UI 选项",
           "全套 10 个回归测试（含 33 项智能体场景、45 项思考校验）通过"
         ],
         solved: [
-          "删除无实际控制权的假控件，用“未回报 / 未知”如实标注能力边界",
-          "实现主译、补译、审校与未来新模型的完全解耦"
+          "打破审校仅限本地接口的局限，不再误拉黑高峰期繁忙模型",
+          "用“未回报 / 未知”如实标注能力边界，实现主译、补译、审校彻底解耦"
         ]
       }
     ];
